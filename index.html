@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AML Sonar – Evidencija</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e2e2e2;--sb:#f9f9f9;--card:#fff;--col:#f1f1f1;--tx:#1c1c1f;--mu:#80808a;--bd:#e4e4e8;--bk:#1c1c1f;--bkt:#fff;--ac:#418cff;--vi:#5432ee;--cy:#69d7db;--pk:#ea5dee;--er:#e5484d;--ok:#2fa866;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e10;--sb:#18181b;--card:#222226;--col:#1b1b1f;--tx:#f0f0f2;--mu:#9a9aa4;--bd:#303036;--bk:#f0f0f2;--bkt:#1c1c1f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0e10;--sb:#18181b;--card:#222226;--col:#1b1b1f;--tx:#f0f0f2;--mu:#9a9aa4;--bd:#303036;--bk:#f0f0f2;--bkt:#1c1c1f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.5 "Inter","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+.app{display:grid;grid-template-columns:230px 1fr;gap:12px;padding:12px;min-height:100vh}
+.side{background:var(--sb);border-radius:20px;padding:16px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:12px;height:calc(100vh - 24px);overflow:auto}
+.logo{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:center;align-items:center}.logo img{height:32px;display:block}
+.ni svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.ni.on svg{stroke:var(--vi)}
+.sec{font-size:11px;color:var(--mu);padding:12px 10px 4px;text-transform:uppercase;letter-spacing:.04em}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;cursor:pointer;border:0;background:none;color:var(--tx);font:inherit;text-align:left;width:100%}
+.ni:hover{background:var(--col)}.ni.on{background:var(--card);box-shadow:0 1px 3px #0001;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.av{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex:none;border:2px solid var(--card)}
+.promo{margin-top:auto;border-radius:16px;padding:14px;color:#fff;background:linear-gradient(135deg,#5432ee,#ea5dee 70%,#ffb86b);font-size:12px}
+.promo b{display:block;font-size:14px;margin-bottom:4px}
+.main{background:var(--sb);border-radius:20px;padding:16px 18px;min-width:0}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:flex;background:var(--col);border-radius:20px;padding:3px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:17px;cursor:pointer;font:inherit;color:var(--mu)}
+.seg button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px #0001}
+.pill,.sel{background:var(--col);border:0;border-radius:20px;padding:8px 14px;font:inherit;color:var(--tx);min-width:0}
+.search{flex:1;min-width:140px}
+.btn{background:var(--bk);color:var(--bkt);border:0;border-radius:20px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.ghost{background:var(--col);color:var(--tx);border:0;border-radius:20px;padding:7px 12px;font:inherit;cursor:pointer}
+h1{font-size:20px;margin:0 0 14px}h2{font-size:14px;margin:0 0 10px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;overflow-x:auto;align-items:start}
+.colm{background:var(--col);border-radius:18px;padding:10px;min-height:200px}
+.ch{display:flex;align-items:center;gap:7px;padding:4px 6px 10px;font-weight:600}.ch span.n{margin-left:auto;color:var(--mu);font-weight:400}
+.tc{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 2px #0001}
+.tc:hover{box-shadow:0 4px 14px #0002}.tc.drag{opacity:.55;outline:2px dashed var(--vi);transform:rotate(2deg)}
+.tc b{display:block;font-size:14px;margin:8px 0 4px;font-weight:600}
+.tc p{margin:0 0 10px;color:var(--mu);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tg{display:inline-block;font-size:11px;padding:2px 9px;border-radius:8px;margin-right:4px;background:#e6efff;color:#2459b8}
+.tg.g{background:#dcf5e7;color:#1f7a4a}.tg.v{background:#e9e4ff;color:#4b2fcf}.tg.p{background:#fde0fd;color:#a1259f}.tg.y{background:#fff0cc;color:#8a5b00}.tg.r{background:#fde2e2;color:#b32d33}
+.tf{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:12px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}
+th{font-size:11px;color:var(--mu);font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--col)}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:16px;padding:14px;border-top:4px solid var(--kc,var(--ac))}.kg .kpi:nth-child(2){--kc:var(--vi)}.kg .kpi:nth-child(3){--kc:var(--cy)}.kg .kpi:nth-child(4){--kc:var(--pk)}.kpi small{color:var(--mu)}.kpi b{display:block;font-size:24px;margin-top:2px}
+.prog{height:6px;background:var(--bd);border-radius:4px;overflow:hidden;min-width:80px}.prog i{display:block;height:100%;border-radius:4px;background:var(--bk)}
+.fm{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;font-size:11px;color:var(--mu);gap:4px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);min-width:0}
+.mu{color:var(--mu)}.over{color:var(--er);font-weight:600}
+.ov{position:fixed;inset:0;background:#0007;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.pn{background:var(--sb);width:min(560px,100%);max-height:92vh;border-radius:22px;padding:22px;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px #0005}
+.pn h3{margin:0;font-size:18px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.ar{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ar input[type=color]{width:38px;height:36px;padding:2px;flex:none}
+.kg.mini{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:12px}.mini .kpi{padding:9px 12px;border-top:0;background:var(--col);border-radius:12px}.mini .kpi small{font-size:11px}.mini .kpi b{font-size:16px;margin-top:1px}
+.br{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px}.br .bd{width:10px;height:10px;border-radius:50%;flex:none}.br .bv{margin-left:auto;white-space:nowrap}.br.tot{background:var(--bk);color:var(--bkt);justify-content:space-between;font-size:15px}
+.lg{margin-top:14px;padding:14px;background:var(--col);border-radius:14px;display:flex;flex-direction:column;gap:10px}.lgr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.lgr i{font-style:normal;font-weight:700;color:var(--mu)}.chip{display:flex;flex-direction:column;background:var(--card);border-radius:12px;padding:8px 12px;border-left:4px solid var(--c);font-weight:600}.chip small{font-weight:400;color:var(--mu);font-size:11px}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.pc{background:var(--card);border-radius:18px;padding:18px;border-top:5px solid var(--ac);display:flex;flex-direction:column;gap:8px}.pc:nth-child(2n){border-top-color:var(--vi)}.pc:nth-child(3n){border-top-color:var(--pk)}.pc h3{margin:0;font-size:18px}.pc .pr{font-size:20px;font-weight:700}.pc ul{margin:4px 0;padding-left:18px}.pc li{margin:3px 0}
+.pn input,.pn select,.pn textarea{width:100%}
+@media(max-width:800px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.promo,.sec,.proj{display:none}}
+</style>
+</head>
+<body>
+<div class="app"><aside class="side" id="side"></aside><main class="main" id="app">Učitavanje…</main></div>
+<div id="modal"></div>
+<script>
+const TYPES={podrska:'Podrška (u paketu)',konsalting:'Konsalting (van paketa)',razvoj:'Razvoj',spoljna:'Spoljna saradnja'};
+const HC={podrska:'#418cff',konsalting:'#f5a623',razvoj:'#5432ee',spoljna:'#ea5dee'};
+const DEF={types:[{id:'razvoj',name:'Razvoj softvera',color:'#418cff'},{id:'ostalo',name:'Ostalo (nije razvoj)',color:'#2fa866'}],statuses:[{id:'novo',name:'Novo',color:'#418cff'},{id:'u_toku',name:'U toku',color:'#5432ee'},{id:'gotovo',name:'Gotovo',color:'#2fa866'}],pris:[{id:'niska',name:'Niska',color:'#69d7db'},{id:'srednja',name:'Srednja',color:'#f5a623'},{id:'visoka',name:'Visoka',color:'#e5484d'}]};
+let STAT,SC,PRI,PCOL,TT,TC;
+const okc=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
+function applyCfg(c){const pick=n=>(c&&c[n]&&c[n].length)?c[n]:DEF[n];S.cfg={types:pick('types'),statuses:pick('statuses'),pris:pick('pris')};
+ const g=a=>{const o={},k={};a.forEach(x=>{o[x.id]=x.name;k[x.id]=okc(x.color)});return[o,k]};
+ [TT,TC]=g(S.cfg.types);[STAT,SC]=g(S.cfg.statuses);[PRI,PCOL]=g(S.cfg.pris)}
+const COL=['#418cff','#5432ee','#2fa8a8','#d34bd8','#e08a2f','#2fa866'];
+const S={clients:[],entries:[],tasks:[],searches:[],packages:[],ext:{},tab:'taskovi',view:'board',month:new Date().toISOString().slice(0,7),cid:null,names:{},uid:null,q:'',fc:'',fcat:'',fwho:'',open:null,drag:null,cf:null,dlg:null,cfg:null,prof:{},pd:{}};
+let db,user,assets,dl;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=id=>id?(S.prof[id]||S.names[id]||'Kolega'):'—';
+const cn=id=>(S.clients.find(c=>c.id===id)||{}).name||'—';
+const h=n=>(Math.round(n*100)/100).toString().replace('.',',');
+const m=n=>Math.round(n).toLocaleString('sr-RS');
+const cur=c=>(c&&c.cur)==='EUR'?'EUR':'RSD';
+const money=(n,u)=>{n=+n||0;if(u!=='EUR')return Math.round(n).toLocaleString('sr-RS');const v=Math.round(n*100)/100;return v.toLocaleString('sr-RS',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2})};
+const today=()=>new Date().toISOString().slice(0,10);
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
+const clientOpts=sel=>'<option value="">— bez klijenta —</option>'+S.clients.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.name)}</option>`).join('');
+const av=id=>{if(!id)return'';const n=nm(id);let k=0;for(const c of id)k+=c.charCodeAt(0);return`<span class="av" title="${esc(n)}" style="background:${COL[k%COL.length]}">${esc(n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`};
+const save=(col,id,d)=>id?db.collection(col).doc(id).update(d):db.collection(col).add(d);
+const del=(col,id)=>ask('Obrisati?',async()=>{try{await db.collection(col).doc(id).delete();S.dlg=null;render()}catch(e){toast('Brisanje nije uspelo: '+(e.message||e.code))}});
+function ask(msg,fn){S.cf={msg,fn};render()}
+function doCf(){const f=S.cf.fn;S.cf=null;render();f()}
+function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--bk);color:var(--bkt);padding:10px 18px;border-radius:20px;z-index:50;max-width:90vw';document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
+const stamp=()=>({by:S.uid,at:Date.now()});
+
+async function init(){
+  try{
+    db=fdb;user=fuser;assets=null;dl=fdl;
+    if(!db||!user){$('#app').textContent='Prijavite se da biste koristili aplikaciju.';return}
+    S.uid=await user.id();
+    for(const k of ['clients','entries','tasks','searches','packages'])db.collection(k).onSnapshot(sn=>{S[k]=sn.docs.map(d=>({id:d.id,...d.data()}));names()},e=>{$('#app').textContent='Greška: '+e.message});
+    db.doc('settings/ext').onSnapshot(s=>{S.ext=(s.exists&&s.data())||{};soft()});
+    db.doc('settings/config').onSnapshot(s=>{applyCfg(s.exists?s.data():null);soft()});
+    db.collection('profiles').onSnapshot(sn=>{S.prof={};S.pd={};sn.docs.forEach(d=>{S.prof[d.id]=d.data().name;S.pd[d.id]=d.data()});if(!S.prof[S.uid]&&!S.asked){S.asked=1;S.dlg={k:'me',id:null,pre:{}};render()}else soft()});
+    names();
+  }catch(e){$('#app').textContent='Greška: '+(e.message||e)}
+}
+async function names(){
+  const ids=new Set([S.uid]);[...S.entries,...S.tasks].forEach(x=>[x.by,x.assignee,x.createdBy,x.upd].forEach(i=>i&&ids.add(i)));
+  try{const p=await user.profiles([...ids]);for(const i of ids)S.names[i]=(p[i]&&p[i].name)||S.names[i]||''}catch(e){}
+  soft();
+}
+const members=()=>{const s=new Set([S.uid,...Object.keys(S.prof)]);[...S.entries,...S.tasks].forEach(x=>[x.by,x.assignee,x.createdBy].forEach(i=>i&&s.add(i)));return[...s]};
+const TABS=[['taskovi','Taskovi'],['sati','Sati'],['pretrage','Pretrage'],['fakturisanje','Fakturisanje'],['klijenti','Klijenti'],['paketi','Paketi'],['admin','Admin']];
+
+function render(){
+  $('#side').innerHTML=`<div class="logo"><img alt="AML Sonar" src="data:image/png;base64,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"></div>`+TABS.map(([k,l])=>`<button class="ni ${S.tab===k?'on':''}" onclick="go('${k}')">${ico(k)}${l}</button>`).join('')
+  +`<div class="sec proj">Klijenti</div>`+S.clients.map(c=>`<button class="ni proj ${S.fc===c.id&&S.tab==='taskovi'?'on':''}" onclick="S.tab='taskovi';S.fc='${c.id}';render()"><span class="dot" style="background:var(--ac)"></span>${esc(c.name)}</button>`).join('')
+  +`<div class="sec">Tim</div>`+members().map(i=>`<button class="ni" onclick="dlg('${i===S.uid?'me':'member'}','${i}')">${av(i)} <span>${esc(nm(i))}${(S.pd[i]||{}).position?`<br><small class="mu">${esc(S.pd[i].position)}</small>`:''}</span></button>`).join('')
+  +`<div class="promo"><b>Evidencija sati</b>Podrška, razvoj i spoljna saradnja na jednom mestu.</div><button class="ni" style="margin-top:8px" onclick="dlg('me')">${av(S.uid)} <span><b>${esc(nm(S.uid))}</b><br><small class="mu">${esc((S.pd[S.uid]||{}).position||'Moj profil')}</small></span></button><button class="ni" onclick="logout()">Odjava</button>`;
+  $('#app').innerHTML=({taskovi,sati,pretrage,fakturisanje,klijenti,paketi,admin})[S.tab]();
+  $('#modal').innerHTML=(S.dlg?dialog():'')+(S.cf?`<div class="ov" style="z-index:30" onmousedown="if(event.target===this){S.cf=null;render()}"><div class="pn" style="width:min(380px,100%)"><h3>${esc(S.cf.msg)}</h3><div class="ft"><button class="ghost" onclick="S.cf=null;render()">Otkaži</button><button class="btn" style="background:var(--er);color:#fff" onclick="doCf()">Obriši</button></div></div></div>`:'');
+}
+function go(k){S.tab=k;S.cid=null;if(k==='taskovi')S.fc='';render()}
+
+/* ---------- TASKOVI ---------- */
+const ftasks=()=>S.tasks.filter(t=>(!S.fc||t.clientId===S.fc)&&(!S.fcat||t.cat===S.fcat)&&(!S.fwho||(S.fwho==='me'?t.assignee===S.uid:!t.assignee))&&(!S.q||(t.title+' '+(t.note||'')).toLowerCase().includes(S.q.toLowerCase()))).sort((a,b)=>(b.at||0)-(a.at||0));
+function card(t){return`<div class="tc" draggable="true" ondragstart="S.drag='${t.id}';this.classList.add('drag')" ondragend="this.classList.remove('drag')" onclick="dlg('task','${t.id}')">
+  ${tag(TT[t.cat]||'Task',TC[t.cat])}${t.clientId?tag(cn(t.clientId),'#5432ee'):''}${tag(PRI[t.pri]||'—',PCOL[t.pri])}
+  <b>${esc(t.title)}</b><p>${esc(t.note)||'&nbsp;'}</p><div class="tf">${av(t.assignee)||'<span>Nepreuzeto</span>'}<span style="margin-left:auto">${esc(nm(t.createdBy))}</span></div></div>`}
+function taskovi(){
+  const ts=ftasks();
+  const body=S.view==='board'?`<div class="board">${Object.entries(STAT).map(([k,l])=>`<div class="colm" ondragover="event.preventDefault()" ondrop="dropT('${k}')"><div class="ch"><span class="dot" style="background:${SC[k]}"></span>${l}<span class="n">${ts.filter(t=>t.status===k).length}</span></div>${ts.filter(t=>t.status===k).map(card).join('')}</div>`).join('')}</div>`
+  :`<div class="card tw"><table><tr><th>Task</th><th>Klijent</th><th>Vrsta</th><th>Prioritet</th><th>Status</th><th>Zadužen</th></tr>${ts.map(t=>`<tr class="cl" onclick="dlg('task','${t.id}')"><td><b>${esc(t.title)}</b></td><td>${esc(cn(t.clientId))}</td><td>${tag(TT[t.cat]||'Task',TC[t.cat])}</td><td>${tag(PRI[t.pri]||'—',PCOL[t.pri])}</td><td><span class="dot" style="background:${SC[t.status]};display:inline-block"></span> ${esc(STAT[t.status]||'—')}</td><td>${av(t.assignee)} ${esc(t.assignee?nm(t.assignee):'')}</td></tr>`).join('')||'<tr><td colspan=6 class="mu">Nema taskova.</td></tr>'}</table></div>`;
+  return`<h1>${S.fc?esc(cn(S.fc)):'Taskovi'}</h1><div class="bar keep"><div class="seg"><button class="${S.view==='board'?'on':''}" onclick="S.view='board';render()">Tabla</button><button class="${S.view==='list'?'on':''}" onclick="S.view='list';render()">Lista</button></div>
+  <input class="pill search" placeholder="Pretraži taskove…" value="${esc(S.q)}" oninput="S.q=this.value;render();keepFocus()">
+  <select class="sel" onchange="S.fcat=this.value;render()"><option value="">Sve vrste</option>${opts(TT,S.fcat)}</select>
+  <select class="sel" onchange="S.fwho=this.value;render()"><option value="">Svi</option>${opts({me:'Moji',none:'Nepreuzeti'},S.fwho)}</select>
+  <select class="sel" onchange="S.fc=this.value;render()"><option value="">Svi klijenti</option>${S.clients.map(c=>`<option value="${c.id}"${c.id===S.fc?' selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  ${S.fc?`<button class="ghost" style="background:var(--col);border-radius:20px;padding:9px 16px" onclick="S.tab='klijenti';S.cid='${S.fc}';S.editC=null;render()">Detalji klijenta →</button>`:''}<button class="btn" onclick="dlg('task')">+ Novi task</button></div>${body}`;
+}
+function dropT(st){if(S.drag){save('tasks',S.drag,{status:st,upd:S.uid,updAt:Date.now()});S.drag=null}}
+
+/* ---------- SATI ---------- */
+const monthPick=()=>`<input class="pill" type="month" value="${S.month}" onchange="S.month=this.value;render()">`;
+const inM=e=>(e.date||'').slice(0,7)===S.month;
+function sati(){
+  const list=S.entries.filter(inM).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
+  return`<h1>Sati</h1><div class="bar">${monthPick()}<button class="btn" style="margin-left:auto" onclick="dlg('entry')">+ Novi unos</button></div><div class="card tw"><table><tr><th>Datum</th><th>Klijent</th><th>Vrsta</th><th>Sati</th><th>Ko</th><th>Opis</th><th></th></tr>
+  ${list.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(cn(e.clientId))}</td><td>${tag((TYPES[e.type]||e.type).split(' (')[0],HC[e.type])} ${esc(e.ext||'')}</td><td>${h(e.hours)}</td><td>${av(e.by)} ${esc(nm(e.by))}</td><td>${esc(e.note)}</td><td><button class="ghost" onclick="del('entries','${e.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan=7 class="mu">Nema unosa za ovaj mesec.</td></tr>'}</table></div>`;
+}
+
+/* ---------- FAKTURISANJE ---------- */
+const sUsed=(cid,mo)=>{const x=S.searches.find(y=>y.id===cid+'_'+(mo||S.month));return x?+x.count||0:0};
+const totBy=(R,f)=>{const o=['RSD','EUR'].filter(u=>R.some(x=>x.cu===u&&+f(x))).map(u=>money(sum(R.filter(x=>x.cu===u),f),u)+' '+u);return o.length?o.join(' + '):'0 RSD'};
+function calc(c,mo){mo=mo||S.month;
+  const es=S.entries.filter(e=>(e.date||'').slice(0,7)===mo&&e.clientId===c.id),H=t=>sum(es.filter(e=>e.type===t),e=>e.hours);
+  const p=H('podrska'),k=H('konsalting'),r=H('razvoj'),q=+c.quota||0,over=Math.max(0,p-q),rate=+c.rate||0;
+  const sq=+c.sQuota||0,su=sUsed(c.id,mo),sOver=Math.max(0,su-sq),sRate=+c.sOver||0,sFee=+c.sPrice||0,sCost=sOver*sRate,pFee=+c.pFee||0,cu=cur(c);
+  return{p,k,r,q,over,left:q-p,a:over*rate,sq,su,sOver,sRate,sFee,sCost,pFee,cu,tot:pFee+over*rate+sCost+sFee};
+}
+function pretrage(){
+  const pm=S.pm||'month',inR=mo=>pm==='all'||(pm==='month'?mo===S.month:(!S.pf||mo>=S.pf)&&(!S.pt||mo<=S.pt)),cl=S.clients.filter(c=>!S.pc||c.id===S.pc);
+  const R=cl.map(c=>({c,...calc(c)}));
+  const L=pm==='month'?R.map(x=>({c:x.c,mo:S.month,n:x.su,sq:x.sq,o:x.sOver,cu:x.cu,amt:x.sCost})):S.searches.filter(y=>inR(y.month)).map(y=>{const c=cl.find(z=>z.id===y.clientId);if(!c)return null;const n=+y.count||0,sq=+c.sQuota||0,o=Math.max(0,n-sq);return{id:y.id,c,mo:y.month,n,sq,o,cu:cur(c),amt:o*(+c.sOver||0)}}).filter(Boolean).sort((a,b)=>b.mo.localeCompare(a.mo)||a.c.name.localeCompare(b.c.name));
+  const tot=sum(L,x=>x.n),nmo=new Set(L.map(x=>x.mo)).size;
+  const bar=`<div class="bar keep"><div class="seg">${[['month','Mesec'],['range','Period'],['all','Svi meseci']].map(([k,l])=>`<button class="${pm===k?'on':''}" onclick="S.pm='${k}';if('${k}'==='range'){if(!S.pf)S.pf=S.month;if(!S.pt)S.pt=S.month}render()">${l}</button>`).join('')}</div>${pm==='month'?monthPick():''}${pm==='range'?`<input class="pill" type="month" title="Od" value="${S.pf||''}" onchange="S.pf=this.value;render()"><span class="mu">–</span><input class="pill" type="month" title="Do" value="${S.pt||''}" onchange="S.pt=this.value;render()">`:''}<select class="sel" onchange="S.pc=this.value;render()"><option value="">Svi klijenti</option>${S.clients.map(c=>`<option value="${c.id}"${c.id===S.pc?' selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="btn" style="margin-left:auto" onclick="dlg('search',null,{clientId:'${S.pc||''}'})">+ Nova pretraga</button></div>`;
+  const kp=`<div class="kg mini"><div class="kpi"><small>Ukupno pretraga</small><b>${m(tot)}</b></div>${pm==='month'?'':`<div class="kpi"><small>Meseci sa unosom</small><b>${nmo}</b></div><div class="kpi"><small>Prosek mesečno</small><b>${h(nmo?tot/nmo:0)}</b></div>`}<div class="kpi"><small>Preko paketa</small><b>${m(sum(L,x=>x.o))}</b></div><div class="kpi"><small>Iznos preko paketa</small><b>${totBy(L,x=>x.amt)}</b></div></div>`;
+  if(pm==='month')return`<h1>Pretrage</h1>${bar}${kp}<div class="card tw keep"><table><tr><th>Klijent</th><th>Paket</th><th>Naknada paketa</th><th>Cena po pretrazi u paketu</th><th>Pretraga u mesecu</th><th>Preko paketa</th><th>Cena preko paketa</th><th>Iznos preko paketa</th></tr>
+  ${R.map(x=>`<tr><td><b>${esc(x.c.name)}</b></td><td>${m(x.sq)}</td><td>${money(x.sFee,x.cu)} ${x.cu}</td><td>${x.sq?h(x.sFee/x.sq)+' '+x.cu:'—'}</td><td><input type="number" min="0" style="width:110px" value="${x.su}" onchange="setSearch('${x.c.id}',this.value)"></td><td class="${x.sOver?'over':'mu'}">${m(x.sOver)}</td><td>${h(x.sRate)} ${x.cu}</td><td><b>${money(x.sCost,x.cu)} ${x.cu}</b></td></tr>`).join('')||'<tr><td colspan=8 class="mu">Nema klijenata.</td></tr>'}</table>
+  <p class="mu">Upiši broj pretraga koje je klijent imao u izabranom mesecu. Paket, naknada i cena preko paketa podešavaju se u kartici klijenta.</p></div>`;
+  const byC=cl.map(c=>{const a=L.filter(x=>x.c.id===c.id);return{c,n:sum(a,x=>x.n),mo:new Set(a.map(x=>x.mo)).size,o:sum(a,x=>x.o),amt:sum(a,x=>x.amt),cu:cur(c),k:a.length}}).filter(x=>x.k);
+  return`<h1>Pretrage</h1>${bar}${kp}
+  <div class="card tw"><h2>Po klijentima</h2><table><tr><th>Klijent</th><th>Meseci</th><th>Ukupno pretraga</th><th>Prosek mesečno</th><th>Preko paketa</th><th>Iznos preko paketa</th></tr>${byC.map(x=>`<tr class="cl" onclick="S.pc='${x.c.id}';render()"><td><b>${esc(x.c.name)}</b></td><td>${x.mo}</td><td>${m(x.n)}</td><td>${h(x.mo?x.n/x.mo:0)}</td><td class="${x.o?'over':'mu'}">${m(x.o)}</td><td>${money(x.amt,x.cu)} ${x.cu}</td></tr>`).join('')||'<tr><td colspan=6 class="mu">Nema unosa za izabrani period.</td></tr>'}</table></div>
+  <div class="card tw keep"><h2>Unosi po mesecima</h2><table><tr><th>Mesec</th><th>Klijent</th><th>Pretraga</th><th>Paket</th><th>Preko paketa</th><th>Iznos preko paketa</th><th></th></tr>${L.map(x=>`<tr><td>${esc(x.mo)}</td><td><b>${esc(x.c.name)}</b></td><td><input type="number" min="0" style="width:100px" value="${x.n}" onchange="setSearch('${x.c.id}',this.value,'${x.mo}')"></td><td>${m(x.sq)}</td><td class="${x.o?'over':'mu'}">${m(x.o)}</td><td>${money(x.amt,x.cu)} ${x.cu}</td><td><button class="ghost" onclick="del('searches','${x.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan=7 class="mu">Nema unosa za izabrani period.</td></tr>'}</table>
+  <p class="mu">Preko paketa se računa po trenutnim vrednostima paketa klijenta. Klik na klijenta u tabeli „Po klijentima" filtrira prikaz na tog klijenta.</p></div>`;
+}
+async function exportClientSearches(cid){
+  const c=S.clients.find(x=>x.id===cid);if(!c)return;
+  if(!window.XLSX||!dl){toast('Izvoz trenutno nije dostupan.');return}
+  const x=calc(c),hs=S.searches.filter(y=>y.clientId===cid).sort((a,b)=>a.month.localeCompare(b.month)),ns=hs.map(y=>+y.count||0),tot=sum(ns,v=>v);
+  const rows=[['Mesec','Pretraga','Paket','Iskorišćenost %','Preko paketa',`Cena preko paketa (${x.cu})`,`Iznos preko paketa (${x.cu})`],...hs.map(y=>{const n=+y.count||0,o=Math.max(0,n-x.sq);return[y.month,n,x.sq,x.sq?Math.round(n/x.sq*100):'',o,x.sRate,o*x.sRate]}),[],['Ukupno',tot],['Prosek mesečno',ns.length?Math.round(tot/ns.length*100)/100:0],['Najviše u mesecu',ns.length?Math.max(...ns):0],['Najmanje u mesecu',ns.length?Math.min(...ns):0],['Meseci sa unosom',ns.length]];
+  const wb=XLSX.utils.book_new(),a=XLSX.utils.aoa_to_sheet(rows);a['!cols']=[22,12,10,16,14,22,24].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,a,'Pretrage po mesecima');
+  const b=XLSX.utils.aoa_to_sheet([['Klijent',c.name],['Paket pretraga (mesečno)',x.sq],['Naknada paketa ('+x.cu+')',x.sFee],['Cena po pretrazi u paketu ('+x.cu+')',x.sq?Math.round(x.sFee/x.sq*100)/100:''],['Cena po pretrazi preko paketa ('+x.cu+')',x.sRate]]);b['!cols']=[{wch:38},{wch:24}];XLSX.utils.book_append_sheet(wb,b,'Paket');
+  try{await dl.save({filename:`Pretrage-${c.name.replace(/[^\w-]+/g,'_')}.xlsx`,data:XLSX.write(wb,{bookType:'xlsx',type:'array'})})}catch(e){if(e.code!=='declined')toast('Izvoz nije uspeo: '+(e.message||e.code))}
+}
+async function setSearch(cid,v,mo){mo=mo||S.month;try{await db.collection('searches').doc(cid+'_'+mo).set({clientId:cid,month:mo,count:Math.max(0,+v||0),by:S.uid,at:Date.now()});if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){toast('Greška: '+(e.message||e.code))}}
+const pkgName=id=>(S.packages.find(p=>p.id===id)||{}).name||'—';
+const pkgOpts=sel=>'<option value="">— nije određen —</option>'+S.packages.map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)}</option>`).join('');
+function delPkg(id){const n=S.clients.filter(c=>c.pkg===id).length;if(n)return toast('Paket koristi '+n+' klijent(a). Prvo im promenite paket.');del('packages',id)}
+function paketi(){
+  const ps=[...S.packages].sort((a,b)=>(a.at||0)-(b.at||0));
+  return`<h1>Paketi</h1><div class="bar"><span class="mu">Šabloni ponuda. Služe kao osnova, cene i sati klijenta se unose posebno u kartici klijenta.</span><button class="btn" style="margin-left:auto" onclick="dlg('pkg')">+ Novi paket</button></div>
+  <div class="pk">${ps.map(p=>`<div class="pc"><h3>${esc(p.name)}</h3><div class="pr">${esc(p.price)||'—'}</div>${p.volume?`<div class="mu">Okvirni obim: ${esc(p.volume)}</div>`:''}${p.tiers?`<table><tr><th>Paket</th><th>Pretraga mesečno</th><th>Cena bez PDV-a</th></tr>${String(p.tiers).split('\n').filter(Boolean).map(l=>`<tr>${l.split('|').map(t=>`<td>${esc(t.trim())}</td>`).join('')}</tr>`).join('')}</table>`:''}<ul>${String(p.features||'').split('\n').filter(Boolean).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${p.note?`<div class="mu">${esc(p.note)}</div>`:''}<div class="mu">Klijenata sa ovim paketom: ${S.clients.filter(c=>c.pkg===p.id).length}</div><div style="margin-top:auto"><button class="ghost" onclick="dlg('pkg','${p.id}')">Izmeni</button></div></div>`).join('')||'<div class="mu">Još nema paketa.</div>'}</div>`;
+}
+function fakturisanje(){
+  const R=S.clients.map(c=>({c,...calc(c)})),me=S.entries.filter(inM);
+  const ext={};me.filter(e=>e.type==='spoljna').forEach(e=>{const n=e.ext||'Nepoznato';ext[n]=(ext[n]||0)+(+e.hours||0)});
+  const total=sum(R,x=>x.tot),extCost=sum(Object.entries(ext),([n,x])=>x*(+S.ext[n]||0));
+  return`<h1>Fakturisanje</h1><div class="bar">${monthPick()}<button class="btn" style="margin-left:auto" onclick="exportXlsx()">Izvoz u Excel</button></div>
+  <div class="kg"><div class="kpi"><small>Za fakturisanje klijentima</small><b>${totBy(R,x=>x.tot)}</b></div><div class="kpi"><small>Sati podrške</small><b>${h(sum(R,x=>x.p))} h</b></div><div class="kpi"><small>Pretrage</small><b>${m(sum(R,x=>x.su))}</b></div><div class="kpi"><small>Spoljni saradnici nama fakturišu</small><b>${m(extCost)} RSD</b></div></div>
+  <div class="card tw"><h2>Obračun po klijentima – ${esc(S.month)}</h2><table><tr><th>Klijent</th><th>Podrška / paket</th><th>Osnovna cena podrške</th><th>Podrška preko paketa</th><th>Pretrage / paket</th><th>Pretrage preko paketa</th><th>Naknada paketa pretraga</th><th>Za fakturisanje</th></tr>
+  ${R.map(x=>`<tr class="cl" onclick="dlg('bill','${x.c.id}')"><td><b>${esc(x.c.name)}</b> <span class="mu">· ${x.cu}</span></td><td>${h(x.p)} / ${h(x.q)} h<div class="prog"><i style="width:${x.q?Math.min(100,x.p/x.q*100):0}%;${x.over?'background:var(--er)':''}"></i></div></td><td>${money(x.pFee,x.cu)}</td><td class="${x.over?'over':'mu'}">${h(x.over)} h · ${money(x.a,x.cu)}</td><td>${m(x.su)} / ${m(x.sq)}<div class="prog"><i style="width:${x.sq?Math.min(100,x.su/x.sq*100):0}%;${x.sOver?'background:var(--er)':''}"></i></div></td><td class="${x.sOver?'over':'mu'}">${m(x.sOver)} · ${money(x.sCost,x.cu)}</td><td>${money(x.sFee,x.cu)}</td><td><b>${money(x.tot,x.cu)} ${x.cu}</b></td></tr>`).join('')||'<tr><td colspan=8 class="mu">Dodajte klijente.</td></tr>'}</table>
+  <div class="lg"><b>Kako se računa „Za fakturisanje"</b><div class="lgr"><span class="chip" style="--c:var(--ok)">Osnovna cena podrške<small>fiksno, mesečno</small></span><i>+</i><span class="chip" style="--c:var(--ac)">Podrška preko paketa<small>sati × cena sata</small></span><i>+</i><span class="chip" style="--c:var(--vi)">Pretrage preko paketa<small>pretrage × cena po pretrazi</small></span><i>+</i><span class="chip" style="--c:var(--pk)">Naknada paketa pretraga<small>fiksno, mesečno</small></span></div><div class="mu">Klikni na klijenta u tabeli za detaljan obračun.</div></div></div>
+  <div class="card keep"><h2>Spoljni saradnici – ${esc(S.month)}</h2><table><tr><th>Saradnik</th><th>Sati</th><th>Cena/h (RSD)</th><th>Iznos</th></tr>
+  ${Object.entries(ext).map(([n,x])=>`<tr><td>${esc(n)}</td><td>${h(x)}</td><td><input type="number" style="width:110px" value="${+S.ext[n]||0}" onchange="db.doc('settings/ext').set({...S.ext,['${esc(n).replace(/'/g,'')}']:+this.value})"></td><td>${m(x*(+S.ext[n]||0))}</td></tr>`).join('')||'<tr><td colspan=4 class="mu">Nema unosa.</td></tr>'}</table></div>`;
+}
+async function exportXlsx(){
+  if(!window.XLSX||!dl){toast('Izvoz trenutno nije dostupan.');return}
+  const R=S.clients.map(c=>({c,...calc(c)})),me=S.entries.filter(inM).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const wb=XLSX.utils.book_new(),add=(n,rows,w)=>{const s=XLSX.utils.aoa_to_sheet(rows);s['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,s,n)};
+  add('Obračun',[['Klijent','Valuta','Osnovna cena podrške','Paket podrške (h)','Podrška (h)','Preko paketa (h)','Cena sata preko paketa','Podrška preko paketa','Paket pretraga','Pretrage (n)','Pretrage preko paketa (n)','Cena po pretrazi preko paketa','Pretrage preko paketa','Naknada paketa pretraga','Za fakturisanje'],...R.map(x=>[x.c.name,x.cu,x.pFee,x.q,x.p,x.over,+x.c.rate||0,x.a,x.sq,x.su,x.sOver,x.sRate,x.sCost,x.sFee,x.tot]),...['RSD','EUR'].filter(u=>R.some(x=>x.cu===u)).map(u=>{const Q=R.filter(x=>x.cu===u);return['UKUPNO',u,sum(Q,x=>x.pFee),'',sum(Q,x=>x.p),sum(Q,x=>x.over),'',sum(Q,x=>x.a),'',sum(Q,x=>x.su),sum(Q,x=>x.sOver),'',sum(Q,x=>x.sCost),sum(Q,x=>x.sFee),sum(Q,x=>x.tot)]})],[28,8,18,14,12,14,16,18,12,12,16,18,18,20,18]);
+  add('Stavke',[['Datum','Klijent','Vrsta','Sati','Saradnik','Uneo','Opis'],...me.map(e=>[e.date,cn(e.clientId),(TYPES[e.type]||e.type).split(' (')[0],+e.hours,e.ext||'',nm(e.by),e.note||''])],[12,26,18,8,18,20,40]);
+  const ext={};me.filter(e=>e.type==='spoljna').forEach(e=>{const n=e.ext||'Nepoznato';ext[n]=(ext[n]||0)+(+e.hours||0)});
+  add('Spoljna saradnja',[['Saradnik','Sati','Cena/h','Iznos RSD'],...Object.entries(ext).map(([n,x])=>[n,x,+S.ext[n]||0,x*(+S.ext[n]||0)])],[24,10,12,14]);
+  const ppl={};me.forEach(e=>{const n=nm(e.by);ppl[n]=(ppl[n]||0)+(+e.hours||0)});
+  add('Po osobama',[['Osoba','Sati'],...Object.entries(ppl)],[24,10]);
+  try{await dl.save({filename:`AML-Sonar-sati-${S.month}.xlsx`,data:XLSX.write(wb,{bookType:'xlsx',type:'array'})})}catch(e){if(e.code!=='declined')toast('Izvoz nije uspeo: '+(e.message||e.code))}
+}
+
+/* ---------- KLIJENTI ---------- */
+function klijenti(){
+  const c=S.clients.find(x=>x.id===S.cid);
+  if(!c)return`<h1>Klijenti</h1><div class="bar"><button class="btn" style="margin-left:auto" onclick="dlg('client')">+ Novi klijent</button></div>
+  <div class="card tw"><table><tr><th>Klijent</th><th>Paket</th><th>Paket</th><th>Cena sata preko paketa</th><th>Taskovi</th><th></th></tr>${S.clients.map(x=>`<tr class="cl" onclick="S.cid='${x.id}';render()"><td><b>${esc(x.name)}</b></td><td>${x.pkg?tag(pkgName(x.pkg),'#5432ee'):'<span class="mu">—</span>'}</td><td>${h(x.quota||0)} h</td><td>${money(x.rate||0,cur(x))} ${cur(x)}</td><td>${S.tasks.filter(t=>t.clientId===x.id).length}</td><td><button class="ghost" onclick="event.stopPropagation();del('clients','${x.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan=6 class="mu">Još nema klijenata.</td></tr>'}</table></div>`;
+  const dm=S.dm||'month',inP=mo=>dm==='all'||(dm==='month'?mo===S.month:(!S.df||mo>=S.df)&&(!S.dt||mo<=S.dt)),pl=dm==='month'?S.month:dm==='all'?'oduvek':((S.df||'…')+' – '+(S.dt||'…'));
+  const docs=c.docs||[],ts=S.tasks.filter(t=>t.clientId===c.id),x=calc(c),hist=S.searches.filter(y=>y.clientId===c.id&&inP(y.month)).sort((a,b)=>b.month.localeCompare(a.month)).slice(0,120);const hT=sum(hist,y=>y.count),hA=hist.length?hT/hist.length:0,hM=Math.max(0,...hist.map(y=>+y.count||0));
+  const es=S.entries.filter(e=>e.clientId===c.id),mes=es.filter(e=>inP((e.date||'').slice(0,7))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0)),HT=(a,t)=>sum(a.filter(e=>e.type===t),e=>e.hours),stK=Object.keys(STAT),doneK=stK[stK.length-1],openN=ts.filter(t=>t.status!==doneK).length,tsS=[...ts].sort((a,b)=>stK.indexOf(a.status)-stK.indexOf(b.status)||(b.at||0)-(a.at||0)),mons=[...new Set(es.map(e=>(e.date||'').slice(0,7)).filter(Boolean))].filter(mo=>dm==='month'||inP(mo)).sort().reverse().slice(0,24);
+  const AM=dm==='month'?[S.month]:[...new Set([...es.map(e=>(e.date||'').slice(0,7)),...S.searches.filter(y=>y.clientId===c.id).map(y=>y.month)].filter(Boolean))].filter(inP).sort(),xs=AM.map(mo=>calc(c,mo)),AP=sum(xs,z=>z.p),AK=sum(xs,z=>z.k),AR=sum(xs,z=>z.r),AS=sum(xs,z=>z.su),AT=sum(xs,z=>z.tot),AQ=x.q*AM.length,ASQ=x.sq*AM.length;
+  const u0=cur(c),ph=[...(c.pkgHist||[])].map((e,i)=>({...e,i})).reverse(),ed=S.editC===c.id;
+  const setCard=`<div class="card keep"><div class="bar" style="margin-bottom:10px"><h2 style="margin:0">Podešavanja i cene</h2>${ed?'':`<button class="btn" style="margin-left:auto" onclick="S.editC='${c.id}';render()">Izmeni</button>`}</div>${ed?`<form class="fm" onsubmit="saveClient(event,'${c.id}')"><label>Naziv<input name="name" value="${esc(c.name)}"></label><label>AML Sonar paket<select name="pkg">${pkgOpts(c.pkg)}</select></label><label>Valuta<select name="cur"><option value="RSD"${cur(c)==='RSD'?' selected':''}>RSD</option><option value="EUR"${cur(c)==='EUR'?' selected':''}>EUR</option></select></label><label>Paket (h/mes)<input name="quota" type="number" step="0.5" value="${+c.quota||0}" style="width:100px"></label><label>Osnovna cena mesečne podrške (${cur(c)}/mes)<input name="pFee" type="number" value="${+c.pFee||0}" style="width:170px"></label><label>Cena sata preko paketa (${cur(c)})<input name="rate" type="number" value="${+c.rate||0}" style="width:130px"></label><label>Pretraga u paketu (mesečno)<input name="sQuota" type="number" value="${+c.sQuota||0}" style="width:130px"></label><label>Naknada paketa pretraga (${cur(c)}/mes)<input name="sPrice" type="number" value="${+c.sPrice||0}" style="width:150px"></label><label>Cena po pretrazi preko paketa (${cur(c)})<input name="sOver" type="number" step="0.01" value="${+c.sOver||0}" style="width:150px"></label><label style="flex:1;min-width:220px">Kontakt / ugovor / napomene<textarea name="info" rows="3">${esc(c.info)}</textarea></label><button class="btn">Sačuvaj</button><button type="button" class="ghost" onclick="S.editC=null;render()">Otkaži</button></form>`:`<div class="kg mini"><div class="kpi"><small>AML Sonar paket</small><b>${esc(c.pkg?pkgName(c.pkg):'— nije određen —')}</b></div><div class="kpi"><small>Valuta</small><b>${u0}</b></div><div class="kpi"><small>Paket (h/mes)</small><b>${h(+c.quota||0)} h</b></div><div class="kpi"><small>Osnovna cena mesečne podrške</small><b>${money(c.pFee,u0)} ${u0}</b></div><div class="kpi"><small>Cena sata preko paketa</small><b>${money(c.rate,u0)} ${u0}</b></div><div class="kpi"><small>Pretraga u paketu (mesečno)</small><b>${m(c.sQuota||0)}</b></div><div class="kpi"><small>Naknada paketa pretraga</small><b>${money(c.sPrice,u0)} ${u0}</b></div><div class="kpi"><small>Cena po pretrazi preko paketa</small><b>${h(+c.sOver||0)} ${u0}</b></div></div><div class="mu" style="white-space:pre-wrap;margin-top:4px">${esc(c.info)||'Nema napomena.'}</div>`}
+  <h2 style="margin:18px 0 8px">Istorija paketa</h2><div class="tw"><table><tr><th>Datum</th><th>Paket</th><th>Podrška</th><th>Pretrage</th><th>Izmenio</th><th></th></tr>${ph.map((e,k)=>{const u=cur(e);return`<tr><td>${esc(e.date||'ranije')}${k===0?' '+tag('Trenutno','#2fa866'):''}</td><td>${esc(e.pkgName||(e.pkg?pkgName(e.pkg):'— nije određen —'))}</td><td>${h(+e.quota||0)} h/mes · ${money(e.pFee,u)} ${u}/mes · sat ${money(e.rate,u)} ${u}</td><td>${m(e.sQuota||0)} pretraga · naknada ${money(e.sPrice,u)} ${u} · preko paketa ${h(+e.sOver||0)} ${u}</td><td>${e.by?esc(nm(e.by)):''}</td><td><button class="ghost" onclick="rmHist('${c.id}',${e.i})">✕</button></td></tr>`}).join('')||'<tr><td colspan=6 class="mu">Još nema zabeleženih promena. Istorija se beleži svaki put kada se sačuva izmena paketa ili cena.</td></tr>'}</table></div><p class="mu">Brisanje stavke iz istorije ne menja trenutna podešavanja klijenta.</p></div>`;
+  return`<div class="bar keep"><button class="ghost" onclick="S.cid=null;S.editC=null;render()">← Klijenti</button><span style="margin-left:auto"></span><div class="seg">${[['month','Mesec'],['range','Period'],['all','Oduvek']].map(([k,l])=>`<button class="${dm===k?'on':''}" onclick="S.dm='${k}';if('${k}'==='range'){if(!S.df)S.df=S.month;if(!S.dt)S.dt=S.month}render()">${l}</button>`).join('')}</div>${dm==='month'?monthPick():''}${dm==='range'?`<input class="pill" type="month" title="Od" value="${S.df||''}" onchange="S.df=this.value;render()"><span class="mu">–</span><input class="pill" type="month" title="Do" value="${S.dt||''}" onchange="S.dt=this.value;render()">`:''}</div><h1>${esc(c.name)} ${c.pkg?tag(pkgName(c.pkg),'#5432ee'):''}</h1>
+  <div class="kg"><div class="kpi"><small>Podrška ${esc(pl)}</small><b>${h(AP)} / ${h(AQ)} h</b></div><div class="kpi"><small>Konsalting ${esc(pl)}</small><b>${h(AK)} h</b></div><div class="kpi"><small>Razvoj ${esc(pl)}</small><b>${h(AR)} h</b></div><div class="kpi"><small>Pretrage ${esc(pl)}</small><b>${m(AS)} / ${m(ASQ)}</b></div><div class="kpi"><small>Taskovi (otvoreno / ukupno)</small><b>${openN} / ${ts.length}</b></div><div class="kpi"><small>${dm==='month'?'Za fakturisanje':'Za fakturisanje · aktivni meseci'}</small><b>${money(AT,x.cu)} ${x.cu}</b></div></div>
+  <div class="card keep"><h2>Dokumenta (ponuda, ugovor…)</h2>${docs.map((d,i)=>`<div style="padding:4px 0"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}</a> <span class="mu">· ${esc(nm(d.by))}</span> <button class="ghost" onclick="rmDoc('${c.id}',${i})">✕</button></div>`).join('')||'<span class="mu">Nema dokumenata.</span>'}
+  <div style="margin-top:10px">${assets?`<input type="file" id="fl" onchange="upDoc('${c.id}')">`:'<span class="mu">Otpremanje nije dostupno za vaš nalog.</span>'}</div></div>
+  <div class="card"><div class="bar" style="margin-bottom:10px"><h2 style="margin:0">Evidentirano vreme – ${esc(pl)}</h2><button class="btn" style="margin-left:auto" onclick="dlg('entry',null,{clientId:'${c.id}'})">+ Novi unos</button></div>
+  <div class="kg mini">${Object.keys(TYPES).map(t=>`<div class="kpi"><small>${esc(TYPES[t].split(' (')[0])}</small><b>${h(HT(mes,t))} h</b></div>`).join('')}<div class="kpi"><small>Ukupno</small><b>${h(sum(mes,e=>e.hours))} h</b></div></div>
+  <div class="tw"><table><tr><th>Datum</th><th>Vrsta</th><th>Sati</th><th>Ko</th><th>Opis</th><th></th></tr>${mes.map(e=>`<tr><td>${esc(e.date)}</td><td>${tag((TYPES[e.type]||e.type).split(' (')[0],HC[e.type])} ${esc(e.ext||'')}</td><td>${h(e.hours)}</td><td>${av(e.by)} ${esc(nm(e.by))}</td><td>${esc(e.note)}</td><td><button class="ghost" onclick="del('entries','${e.id}')">✕</button></td></tr>`).join('')||'<tr><td colspan=6 class="mu">Nema unosa za izabrani period.</td></tr>'}</table></div>
+  <h2 style="margin:16px 0 8px">Sati po mesecima</h2><div class="tw"><table><tr><th>Mesec</th><th>Podrška</th><th>Konsalting</th><th>Razvoj</th><th>Spoljna saradnja</th><th>Ukupno</th></tr>${mons.map(mo=>{const a=es.filter(e=>(e.date||'').slice(0,7)===mo);return`<tr class="cl" onclick="S.month='${mo}';S.dm='month';render()"><td>${esc(mo)}</td><td>${h(HT(a,'podrska'))}</td><td>${h(HT(a,'konsalting'))}</td><td>${h(HT(a,'razvoj'))}</td><td>${h(HT(a,'spoljna'))}</td><td><b>${h(sum(a,e=>e.hours))}</b></td></tr>`}).join('')||'<tr><td colspan=6 class="mu">Nema evidentiranog vremena.</td></tr>'}</table></div>
+  <p class="mu">Klik na mesec u tabeli prebacuje pregled na taj mesec.</p></div>
+  <div class="card keep"><div class="bar" style="margin-bottom:10px"><h2 style="margin:0">Pretrage</h2><button class="btn" style="margin-left:auto" onclick="dlg('search',null,{clientId:'${c.id}'})">+ Nova pretraga</button><button class="btn" style="margin-left:8px" onclick="exportClientSearches('${c.id}')">Izvoz u Excel</button></div>
+  <div class="kg mini"><div class="kpi"><small>Paket pretraga (mesečno)</small><b>${m(x.sq)}</b></div><div class="kpi"><small>Naknada paketa</small><b>${money(x.sFee,x.cu)} ${x.cu}</b></div><div class="kpi"><small>Cena po pretrazi u paketu</small><b>${x.sq?h(x.sFee/x.sq)+' '+x.cu:'—'}</b></div><div class="kpi"><small>Cena po pretrazi preko paketa</small><b>${h(x.sRate)} ${x.cu}</b></div><div class="kpi"><small>Ukupno pretraga</small><b>${m(hT)}</b></div><div class="kpi"><small>Prosek mesečno</small><b>${h(hA)}</b></div><div class="kpi"><small>Najviše u mesecu</small><b>${m(hM)}</b></div><div class="kpi"><small>Meseci sa unosom</small><b>${hist.length}</b></div></div>
+  <div class="tw"><table><tr><th>Mesec</th><th>Pretraga</th><th>Paket</th><th>Iskorišćenost</th><th>Preko paketa</th><th>Iznos preko paketa (${x.cu})</th><th></th></tr>${hist.map(y=>{const n=+y.count||0,o=Math.max(0,n-x.sq);return`<tr><td>${esc(y.month)}</td><td><input type="number" min="0" style="width:90px" value="${n}" onchange="setSearch('${c.id}',this.value,'${y.month}')"></td><td>${m(x.sq)}</td><td>${x.sq?Math.round(n/x.sq*100)+'%':'—'}</td><td class="${o?'over':'mu'}">${m(o)}</td><td>${money(o*x.sRate,x.cu)}</td><td><button class="ghost" onclick="del('searches','${y.id}')">✕</button></td></tr>`}).join('')||'<tr><td colspan=7 class="mu">Nema unetih mesečnih pretraga. Dodaj ih dugmetom „+ Nova pretraga".</td></tr>'}</table></div>
+  <p class="mu">Prosek je po mesecima za koje postoji unos. Preko paketa se računa po trenutnim vrednostima paketa.</p></div>
+  ${setCard}
+  <div class="card"><div class="bar" style="margin-bottom:10px"><h2 style="margin:0">Taskovi</h2>${stK.map(k=>{const n=ts.filter(t=>t.status===k).length;return n?tag(STAT[k]+' · '+n,SC[k]):''}).join('')}<button class="btn" style="margin-left:auto" onclick="dlg('task',null,{clientId:'${c.id}'})">+ Novi task</button></div>
+  <div class="tw"><table><tr><th>Task</th><th>Vrsta</th><th>Prioritet</th><th>Status</th><th>Zadužen</th></tr>${tsS.map(t=>`<tr class="cl" onclick="dlg('task','${t.id}')"><td><b>${esc(t.title)}</b></td><td>${tag(TT[t.cat]||'Task',TC[t.cat])}</td><td>${tag(PRI[t.pri]||'—',PCOL[t.pri])}</td><td><span class="dot" style="background:${SC[t.status]};display:inline-block"></span> ${esc(STAT[t.status]||'—')}</td><td>${av(t.assignee)} ${esc(t.assignee?nm(t.assignee):'')}</td></tr>`).join('')||'<tr><td colspan=5 class="mu">Nema taskova.</td></tr>'}</table></div></div>`;
+}
+async function addClient(ev){ev.preventDefault();const f=new FormData(ev.target);await save('clients',null,{name:f.get('name'),quota:+f.get('quota'),rate:+f.get('rate'),docs:[],info:''});ev.target.reset();document.activeElement.blur();render()}
+function pkgSnap(k){return{pkg:k.pkg||'',cur:cur(k),quota:+k.quota||0,pFee:+k.pFee||0,rate:+k.rate||0,sQuota:+k.sQuota||0,sPrice:+k.sPrice||0,sOver:+k.sOver||0}}
+function histEntry(k,date){const o=pkgSnap(k),n=o.pkg?pkgName(o.pkg):'',now=date===undefined;return{...o,pkgName:n==='—'?'':n,date:now?today():date,at:now?Date.now():0,by:now?S.uid:''}}
+async function saveClient(ev,id){ev.preventDefault();const f=new FormData(ev.target),c=S.clients.find(x=>x.id===id)||{};
+  const d={name:f.get('name'),quota:+f.get('quota'),rate:+f.get('rate'),pFee:+f.get('pFee')||0,sQuota:+f.get('sQuota')||0,sPrice:+f.get('sPrice')||0,sOver:+f.get('sOver')||0,pkg:f.get('pkg')||'',cur:f.get('cur')==='EUR'?'EUR':'RSD',info:f.get('info')};
+  const hist=[...(c.pkgHist||[])];
+  if(JSON.stringify(pkgSnap(c))!==JSON.stringify(pkgSnap(d))){const o=pkgSnap(c);if(!hist.length&&(o.pkg||o.quota||o.pFee||o.rate||o.sQuota||o.sPrice||o.sOver))hist.push(histEntry(c,''));hist.push(histEntry(d))}
+  try{await save('clients',id,{...d,pkgHist:hist});S.editC=null}catch(e){toast('Greška: '+(e.message||e.code));return}
+  document.activeElement.blur();render()}
+function rmHist(cid,i){ask('Obrisati ovu stavku iz istorije paketa?',async()=>{try{const c=S.clients.find(x=>x.id===cid);await save('clients',cid,{pkgHist:(c.pkgHist||[]).filter((_,j)=>j!==i)});render()}catch(e){toast('Brisanje nije uspelo: '+(e.message||e.code))}})}
+async function upDoc(id){const fi=$('#fl').files[0];if(!fi)return;try{const r=await assets.upload(fi);const c=S.clients.find(x=>x.id===id);await save('clients',id,{docs:[...(c.docs||[]),{name:fi.name,url:r.url,by:S.uid}]})}catch(e){toast('Greška pri otpremanju: '+(e.message||e.code))}}
+function rmDoc(id,i){ask('Ukloniti dokument?',()=>{const c=S.clients.find(x=>x.id===id);return save('clients',id,{docs:(c.docs||[]).filter((_,j)=>j!==i)})})}
+function soft(){if(S.dlg)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('.keep'))return;render()}
+function keepFocus(){const i=$('.search');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+const IC={paketi:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>',pretrage:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',taskovi:'<rect x="3" y="3" width="7" height="18" rx="2"/><rect x="14" y="3" width="7" height="11" rx="2"/>',sati:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',fakturisanje:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',klijenti:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/>',admin:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24">${IC[k]||''}</svg>`;
+const tag=(n,c)=>{c=okc(c);return`<span class="tg" style="background:color-mix(in srgb,${c} 16%,transparent);color:color-mix(in srgb,${c} 78%,var(--tx))">${esc(n)}</span>`};
+function dlg(k,id,pre){S.dlg={k,id:id||null,pre:pre||{}};render()}
+function closeDlg(){S.dlg=null;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();render()}
+function dialog(){
+  const d=S.dlg;let title,body;
+  if(d.k==='task'){
+    const x={cat:Object.keys(TT)[0],pri:Object.keys(PRI)[1]||Object.keys(PRI)[0],status:Object.keys(STAT)[0],clientId:S.fc||'',assignee:'',title:'',note:'',...d.pre,...(S.tasks.find(y=>y.id===d.id)||{})};
+    title=d.id?'Izmena taska':'Novi task';
+    body=`<label>Naslov<input name="title" value="${esc(x.title)}" required></label><label>Opis<textarea name="note" rows="4">${esc(x.note)}</textarea></label>
+    <div class="g2"><label>Klijent<select name="clientId">${clientOpts(x.clientId)}</select></label><label>Vrsta<select name="cat">${opts(TT,x.cat)}</select></label>
+    <label>Prioritet<select name="pri">${opts(PRI,x.pri)}</select></label><label>Status<select name="status">${opts(STAT,x.status)}</select></label></div>
+    <label>Zadužen<select name="assignee"><option value="">— niko —</option>${members().map(i=>`<option value="${i}"${i===x.assignee?' selected':''}>${esc(nm(i))}</option>`).join('')}</select></label>
+    <div><button type="button" class="ghost" onclick="this.form.assignee.value='${S.uid}'">Preuzmi na sebe</button></div>
+    ${d.id?`<div class="mu">Kreirao: ${esc(nm(x.createdBy))}${x.upd?' · poslednja izmena: '+esc(nm(x.upd)):''}</div>`:''}`;
+  }else if(d.k==='member'){
+    const p=S.pd[d.id]||{};title=esc(nm(d.id));
+    body=`<div style="display:flex;align-items:center;gap:10px">${av(d.id)}<div class="mu">${esc(p.position||'Pozicija nije uneta')}</div></div><div class="br"><div><small class="mu">Mejl</small><div>${p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'<span class="mu">—</span>'}</div></div></div><div class="br"><div><small class="mu">Telefon</small><div>${p.phone?`<a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>`:'<span class="mu">—</span>'}</div></div></div>`;
+  }else if(d.k==='bill'){
+    const c=S.clients.find(y=>y.id===d.id)||{name:'—'},x=calc(c);
+    title='Obračun – '+c.name;
+    const row=(l,sub,v,col)=>`<div class="br"><span class="bd" style="background:${col}"></span><div><b>${l}</b><div class="mu">${sub}</div></div><b class="bv">${money(v,x.cu)} ${x.cu}</b></div>`;
+    body=`<div class="mu">Mesec: ${esc(S.month)}</div>`
+     +row('Osnovna cena mesečne podrške','Fiksna mesečna naknada za podršku',x.pFee,'var(--ok)')
+     +row('Podrška preko paketa',`${h(x.p)} h utrošeno − ${h(x.q)} h u paketu = ${h(x.over)} h preko, × ${money(+c.rate||0,x.cu)} ${x.cu}`,x.a,'var(--ac)')
+     +row('Pretrage preko paketa',`${m(x.su)} pretraga − ${m(x.sq)} u paketu = ${m(x.sOver)} preko, × ${h(x.sRate)} ${x.cu}`,x.sCost,'var(--vi)')
+     +row('Naknada paketa pretraga',`Fiksna mesečna naknada za paket od ${m(x.sq)} pretraga`,x.sFee,'var(--pk)')
+     +`<div class="br tot"><span>Ukupno za fakturisanje</span><b>${money(x.tot,x.cu)} ${x.cu}</b></div><div class="mu">Višak se računa samo ako je potrošnja veća od paketa.</div>`;
+  }else if(d.k==='pkg'){
+    const x={name:'',price:'',volume:'',tiers:'',features:'',note:'',...(S.packages.find(y=>y.id===d.id)||{})};
+    title=d.id?'Izmena paketa':'Novi paket';
+    body=`<label>Naziv<input name="name" value="${esc(x.name)}" placeholder="npr. AML Sonar Standard" required></label><label>Cena (tekst)<input name="price" value="${esc(x.price)}" placeholder="npr. 45 € mesečno, bez PDV-a"></label><label>Okvirni obim provera<input name="volume" value="${esc(x.volume)}" placeholder="npr. 100 / 1.000 / 5.000 / 10.000 mesečno"></label><label>Cenovnik po obimu (jedan red: naziv | broj pretraga | cena)<textarea name="tiers" rows="5" placeholder="Paket 1 | 100 pretraga | 45 €">${esc(x.tiers)}</textarea></label><label>Šta obuhvata (jedna stavka po redu)<textarea name="features" rows="7">${esc(x.features)}</textarea></label><label>Napomena<textarea name="note" rows="2">${esc(x.note)}</textarea></label>`;
+  }else if(d.k==='me'){
+    title='Moj profil';const p=S.pd[S.uid]||{},man=Object.entries(S.pd).filter(([id,v])=>v&&v.manual);body=`<div class="mu">Profil vide svi članovi tima.</div>${!S.prof[S.uid]&&man.length?`<label>Već si dodat/a u tim? Izaberi sebe<select name="claim"><option value="">— ne, napravi nov profil —</option>${man.map(([id,v])=>`<option value="${esc(id)}">${esc(v.name)}</option>`).join('')}</select></label>`:''}<label>Ime i prezime<input name="name" value="${esc(S.prof[S.uid]||S.names[S.uid]||'')}" required></label><div class="g2"><label>Mejl<input name="email" type="email" value="${esc(p.email)}"></label><label>Telefon<input name="phone" type="tel" value="${esc(p.phone)}"></label></div><label>Pozicija<input name="position" value="${esc(p.position)}" placeholder="npr. Razvoj, Podrška, Direktor"></label>`;
+  }else if(d.k==='client'){
+    title='Novi klijent';
+    body=`<label>Naziv<input name="name" required></label><label>AML Sonar paket (samo evidencija)<select name="pkg">${pkgOpts('')}</select></label><label>Valuta<select name="cur"><option value="RSD">RSD</option><option value="EUR">EUR</option></select></label><div class="g2"><label>Paket (h/mesec)<input name="quota" type="number" step="0.5" value="0"></label><label>Osnovna cena mesečne podrške (mesečno)<input name="pFee" type="number" value="0"></label><label>Cena sata preko paketa<input name="rate" type="number" value="0"></label><label>Pretraga u paketu (mesečno)<input name="sQuota" type="number" value="0"></label><label>Naknada paketa pretraga (mesečno)<input name="sPrice" type="number" value="0"></label><label>Cena po pretrazi preko paketa<input name="sOver" type="number" step="0.01" value="0"></label></div><label>Kontakt / napomene<textarea name="info" rows="3"></textarea></label>`;
+  }else if(d.k==='search'){
+    title='Nova pretraga';
+    body=`<div class="g2"><label>Klijent<select name="clientId" required>${S.clients.map(c=>`<option value="${c.id}"${c.id===(d.pre.clientId||'')?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>Mesec<input type="month" name="month" value="${S.month}" required></label></div><label>Broj pretraga u mesecu<input name="count" type="number" min="0" required></label><div class="mu">Ako za izabrani mesec već postoji unos, biće zamenjen novom vrednošću.</div>`;
+  }else{
+    title='Novi unos sati';
+    body=`<div class="g2"><label>Datum<input type="date" name="date" value="${today()}" required></label><label>Sati<input name="hours" type="number" step="0.25" min="0" required></label>
+    <label>Klijent<select name="clientId">${clientOpts(d.pre.clientId||'')}</select></label><label>Vrsta<select name="type" onchange="this.form.ext.parentNode.style.display=this.value==='spoljna'?'':'none'">${opts(TYPES,'podrska')}</select></label></div>
+    <label style="display:none">Saradnik<input name="ext" placeholder="ime saradnika"></label><label>Opis<input name="note"></label>`;
+  }
+  return`<div class="ov" onmousedown="if(event.target===this)closeDlg()"><form class="pn keep" onsubmit="submitDlg(event)"><h3>${title}</h3>${body}
+  <div class="ft">${(d.k==='task'||d.k==='pkg')&&d.id?`<button type="button" class="ghost" style="color:var(--er);margin-right:auto" onclick="${d.k==='task'?`del('tasks','${d.id}')`:`delPkg('${d.id}')`}">Obriši</button>`:''}${(d.k==='bill'||d.k==='member')?'<button type="button" class="btn" onclick="closeDlg()">Zatvori</button>':'<button type="button" class="ghost" onclick="closeDlg()">Otkaži</button><button class="btn">Sačuvaj</button>'}</div></form></div>`;
+}
+async function submitDlg(ev){
+  ev.preventDefault();const d=S.dlg,f=Object.fromEntries(new FormData(ev.target));
+  try{
+    if(d.k==='task'){if(d.id)await save('tasks',d.id,{...f,upd:S.uid,updAt:Date.now()});else await save('tasks',null,{...f,createdBy:S.uid,at:Date.now()})}
+    else if(d.k==='pkg'){const o={name:f.name,price:f.price||'',volume:f.volume||'',tiers:f.tiers||'',features:f.features||'',note:f.note||''};if(d.id)await save('packages',d.id,o);else await save('packages',null,{...o,at:Date.now()})}
+    else if(d.k==='me'){const old=f.claim?(S.pd[f.claim]||{}):{},c0={...old,...(S.pd[S.uid]||{})};delete c0.manual;delete c0.addedBy;
+      const pk=k=>f.claim?((f[k]||'').trim()||old[k]||''):(f[k]||'').trim();
+      await db.collection('profiles').doc(S.uid).set({...c0,name:f.name.trim(),email:pk('email'),phone:pk('phone'),position:pk('position')});
+      if(f.claim&&f.claim!==S.uid){for(const t of S.tasks.filter(t=>t.assignee===f.claim))await save('tasks',t.id,{assignee:S.uid});await db.collection('profiles').doc(f.claim).delete()}}
+    else if(d.k==='client')await save('clients',null,{name:f.name,quota:+f.quota,rate:+f.rate,pFee:+f.pFee||0,cur:f.cur==='EUR'?'EUR':'RSD',sQuota:+f.sQuota||0,sPrice:+f.sPrice||0,sOver:+f.sOver||0,pkg:f.pkg||'',info:f.info||'',docs:[],pkgHist:[histEntry({pkg:f.pkg,cur:f.cur,quota:f.quota,pFee:f.pFee,rate:f.rate,sQuota:f.sQuota,sPrice:f.sPrice,sOver:f.sOver})]});
+    else if(d.k==='search')await setSearch(f.clientId,f.count,f.month);
+    else await save('entries',null,{date:f.date,clientId:f.clientId,type:f.type,hours:+f.hours,ext:f.type==='spoljna'?f.ext:'',note:f.note,...stamp()});
+  }catch(e){toast('Greška: '+(e.message||e.code));return}
+  closeDlg();
+}
+const CK={types:['cat','Vrste taskova','Npr. Razvoj, Konsalting, Administracija, Testiranje.'],statuses:['status','Statusi (kolone na tabli)','Redosled kolona prati redosled ovde.'],pris:['pri','Prioriteti','Prikazuju se kao oznaka na kartici.']};
+function admin(){
+  return'<h1>Admin</h1>'+teamCard()+Object.entries(CK).map(([k,[f,t,hint]])=>`<div class="card keep"><h2>${t}</h2><p class="mu" style="margin:-6px 0 12px">${hint}</p>${S.cfg[k].map((x,i)=>`<div class="ar"><input type="color" value="${okc(x.color)}" onchange="cfgSet('${k}',${i},'color',this.value)"><input value="${esc(x.name)}" onchange="cfgSet('${k}',${i},'name',this.value)" style="flex:1"><button class="ghost" onclick="cfgDel('${k}',${i})">✕</button></div>`).join('')}
+  <form class="ar" onsubmit="cfgAdd(event,'${k}')"><input type="color" name="color" value="#418cff"><input name="name" placeholder="Dodaj novu stavku…" required style="flex:1"><button class="btn">Dodaj</button></form></div>`).join('');
+}
+const cfgSave=c=>db.doc('settings/config').set(c);
+const cfgSet=(k,i,f,v)=>{const c=JSON.parse(JSON.stringify(S.cfg));c[k][i][f]=v;return cfgSave(c)};
+function cfgDel(k,i){const c=JSON.parse(JSON.stringify(S.cfg)),x=c[k][i];
+  if(c[k].length<=1)return toast('Mora ostati bar jedna stavka.');
+  if(S.tasks.some(t=>t[CK[k][0]]===x.id))return toast('Postoje taskovi sa ovom stavkom. Prvo ih prebacite na drugu.');
+  ask('Obrisati „'+x.name+'"?',()=>{c[k].splice(i,1);return cfgSave(c).then(render)})}
+function cfgAdd(ev,k){ev.preventDefault();const f=new FormData(ev.target),c=JSON.parse(JSON.stringify(S.cfg));
+  c[k].push({id:(f.get('name').toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,20)||'x')+'_'+Date.now().toString(36).slice(-4),name:f.get('name'),color:f.get('color')});
+  cfgSave(c).then(()=>{ev.target.reset();document.activeElement.blur();render()})}
+function teamCard(){
+  return`<div class="card keep"><h2>Tim</h2><p class="mu" style="margin:-6px 0 12px">Dodaj članove tima da se pojave u listi, zaduženjima i evidenciji. Pristup aplikaciji se daje posebno, preko dugmeta Share.</p>
+  ${members().map(i=>{const p=S.pd[i]||{};return`<div class="ar">${av(i)}<div style="flex:1"><b>${esc(nm(i))}</b><div class="mu">${esc(p.position||'')}${p.email?' · '+esc(p.email):''}</div></div>${S.prof[i]&&i!==S.uid?`<button class="ghost" onclick="rmMember('${esc(i)}')">✕</button>`:''}</div>`}).join('')}
+  ${S.addM?`<form class="fm" style="margin-top:14px" onsubmit="addManual(event)"><label>Ime i prezime<input name="name" required></label><label>Mejl<input name="email" type="email"></label><label>Pozicija<input name="position"></label><button class="btn">Dodaj člana</button><button type="button" class="ghost" onclick="S.addM=false;render()">Otkaži</button></form>`:`<button class="btn" style="margin-top:14px" onclick="S.addM=true;render()">+ Dodaj člana</button>`}</div>`;
+}
+async function userSearch(q){
+  const el=$('#usr');if(!el)return;
+  if(!user||!user.search){el.innerHTML='<div class="mu" style="margin-top:8px">Pretraga kolega nije dostupna.</div>';return}
+  q=(q||'').trim();if(q.length<2){el.innerHTML='';return}
+  const r=await user.search(q);S.us=S.us||{};r.forEach(p=>{S.us[p.id]=p.name});
+  const rows=r.filter(p=>!S.prof[p.id]);
+  el.innerHTML=rows.map(p=>`<div class="ar" style="margin-top:8px"><span>${esc(p.name)}</span><button class="btn" style="margin-left:auto" onclick="addMember('${esc(p.id)}')">Dodaj u tim</button></div>`).join('')||'<div class="mu" style="margin-top:8px">Nema rezultata, ili su već u timu.</div>';
+}
+async function addMember(id){
+  const n=(S.us||{})[id];if(!n)return;
+  try{await db.collection('profiles').doc(id).set({name:n,addedBy:S.uid})}catch(e){toast('Greška: '+(e.message||e.code))}
+}
+function rmMember(id){ask('Ukloniti člana iz tima?',async()=>{try{await db.collection('profiles').doc(id).delete()}catch(e){toast('Uklanjanje nije uspelo: '+(e.message||e.code))}})}
+async function addManual(ev){ev.preventDefault();const f=new FormData(ev.target);
+  try{await db.collection('profiles').add({name:(f.get('name')||'').trim(),email:(f.get('email')||'').trim(),position:(f.get('position')||'').trim(),manual:true,addedBy:S.uid});S.addM=false;render()}catch(e){toast('Greška: '+(e.message||e.code))}}
+/* ---------- FIREBASE: konfiguracija i prijava ---------- */
+// ZAMENI vrednostima iz Firebase konzole (Project settings > Your apps > Web app)
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyCLJ9BcltBo3UUHpDKwQ32hnt7BvdCRaQ0",
+  authDomain:"aml-evidencija.firebaseapp.com",
+  projectId:"aml-evidencija",
+  appId:"1:50681707960:web:422308b43f926db6a2a34d"
+};
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth=firebase.auth(),fdb=firebase.firestore();
+const fuser={
+  id:async()=>auth.currentUser.uid,
+  profiles:async ids=>{const o={};[].concat(ids).forEach(i=>{o[i]={name:i===auth.currentUser.uid?(auth.currentUser.displayName||auth.currentUser.email||''):''}});return o}
+};
+const fdl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}};
+function loginView(msg){
+  $('#side').innerHTML='';
+  $('#app').innerHTML=`<div style="max-width:360px;margin:8vh auto"><h1>AML Sonar – Evidencija</h1><form class="card" onsubmit="doLogin(event)" style="display:flex;flex-direction:column;gap:12px"><label>Mejl<input name="email" type="email" autocomplete="username" required></label><label>Lozinka<input name="pw" type="password" autocomplete="current-password" required></label>${msg?`<div class="over">${esc(msg)}</div>`:''}<button class="btn">Prijavi se</button><button type="button" class="ghost" onclick="resetPw(this.form)">Zaboravljena lozinka</button></form></div>`;
+}
+async function doLogin(ev){ev.preventDefault();const f=new FormData(ev.target);
+  try{await auth.signInWithEmailAndPassword(f.get('email'),f.get('pw'))}catch(e){loginView('Prijava nije uspela. Proveri mejl i lozinku.')}}
+async function resetPw(form){const m=form.email.value.trim();if(!m){toast('Upiši mejl, pa klikni ponovo.');return}
+  try{await auth.sendPasswordResetEmail(m);toast('Poslat je mejl za promenu lozinke.')}catch(e){toast('Slanje nije uspelo.')}}
+function logout(){auth.signOut().then(()=>location.reload())}
+applyCfg(null);
+let started=false;
+auth.onAuthStateChanged(u=>{if(u){if(!started){started=true;init()}}else{started=false;loginView()}});
+</script>
+</body>
+</html>
